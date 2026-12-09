@@ -1,0 +1,8 @@
+# Agent stack — install with requirements.txt in Docker (Python 3.11). Phase 5+.
+# On Windows/Python 3.14: langsmith>=0.4.49 + zstandard>=0.24 avoid MSVC source builds.
+-r requirements.txt
+langgraph==0.4.8
+langchain-core>=0.3.86,<0.4
+langchain-openai==0.3.11
+langsmith>=0.4.49,<0.5
+zstandard>=0.24.0

@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      SAMPLE_DOCS_DIR: /app/sample_docs
+      DATA_DIR: /app/data
+      CHROMA_PATH: /app/data/chroma
+      KEYS_REGISTRY_PATH: /app/data/keys.json
+      AUDIT_LOG_PATH: /app/data/audit.jsonl
+    volumes:
+      - ./sample_docs:/app/sample_docs:ro
+      - ./data:/app/data
+      - ./eval:/app/eval
+      # UI edits in app/api/static/ apply without rebuilding the image
+      - ./app/api/static:/app/app/api/static:ro
+    restart: unless-stopped

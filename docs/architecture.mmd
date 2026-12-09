@@ -1,0 +1,12 @@
+flowchart LR
+    Docs[sample_docs markdown] --> Ingest[Ingest and chunk]
+    Ingest --> Chroma[(Chroma with team, date, version metadata)]
+    ApiClient[Company app] --> Api[FastAPI POST ask]
+    Claude[Claude] --> Mcp[MCP server 3 tools]
+    Api --> Auth[API key to team]
+    Mcp --> Auth
+    Auth --> Core[Shared core service]
+    Core --> Chroma
+    Api --> Agent[LangGraph agent]
+    Agent --> Core
+    Core --> Audit[Audit log]

@@ -1,0 +1,25 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Runtime data: Chroma index, key registry, audit logs
+data/
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+
+.cursor/
+.cursorrules
+.venv311/

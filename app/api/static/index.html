@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Knowledge Assistant</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1a2332;
+      --muted: #5c6b7f;
+      --border: #dce3ed;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-muted: #dbeafe;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(26, 35, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #eef2ff 0%, var(--bg) 45%, #f0fdf4 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem 1.5rem 1.75rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    label:first-of-type { margin-top: 0; }
+
+    input, textarea {
+      width: 100%;
+      margin-top: 0.4rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-muted);
+    }
+
+    textarea { resize: vertical; min-height: 5.5rem; }
+
+  .actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    button#send {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 7.5rem;
+      padding: 0.65rem 1.35rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    }
+
+    button#send:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button#send:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button#send:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    #error {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+
+    #loading {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      background: var(--accent-muted);
+      border-radius: var(--radius);
+      border: 1px dashed #93c5fd;
+    }
+
+    #loading p {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 2rem;
+      height: 2rem;
+      margin: 0 auto;
+      border: 3px solid #bfdbfe;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+  .spinner.sm {
+      width: 1rem;
+      height: 1rem;
+      border-width: 2px;
+      margin: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #out {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    #out h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.refused {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    #answer {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      background: var(--bg);
+      border-radius: 8px;
+      border-left: 4px solid var(--accent);
+      white-space: pre-wrap;
+    }
+
+    #out h3 {
+      margin: 1.25rem 0 0.6rem;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    #citations {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #citations li {
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    #citations li strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .empty-cites {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Secure Knowledge Assistant</h1>
+      <p>Team-scoped answers with citations. Your API key stays in memory only for this tab.</p>
+    </header>
+
+    <main class="card">
+      <label for="apiKey">API key</label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="Paste key from .env" />
+
+      <label for="question">Question</label>
+      <textarea id="question" rows="4" maxlength="1000" placeholder="e.g. How many days of annual leave do employees get?"></textarea>
+
+      <div class="actions">
+        <button type="button" id="send">
+          <span class="btn-label">Ask</span>
+        </button>
+        <span class="hint">Answers may take 15–30 seconds.</span>
+      </div>
+
+      <p id="error" role="alert" hidden></p>
+
+      <div id="loading" hidden aria-live="polite" aria-busy="true">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Searching policies and drafting an answer…</p>
+      </div>
+
+      <section id="out" hidden>
+        <h2>Answer <span id="statusBadge" class="badge" hidden></span></h2>
+        <p id="answer"></p>
+        <h3>Citations</h3>
+        <ul id="citations"></ul>
+        <p id="noCites" class="empty-cites" hidden>No citations (refusal).</p>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      let apiKey = "";
+      const keyInput = document.getElementById("apiKey");
+      keyInput.addEventListener("input", () => { apiKey = keyInput.value.trim(); });
+
+      const err = document.getElementById("error");
+      const loading = document.getElementById("loading");
+      const out = document.getElementById("out");
+      const answerEl = document.getElementById("answer");
+      const citeEl = document.getElementById("citations");
+      const noCites = document.getElementById("noCites");
+      const statusBadge = document.getElementById("statusBadge");
+      const sendBtn = document.getElementById("send");
+      const btnLabel = sendBtn.querySelector(".btn-label");
+
+      function setLoading(on) {
+        loading.hidden = !on;
+        sendBtn.disabled = on;
+        keyInput.disabled = on;
+        document.getElementById("question").disabled = on;
+        if (on) {
+          btnLabel.textContent = "Working…";
+          if (!sendBtn.querySelector(".spinner.sm")) {
+            const s = document.createElement("span");
+            s.className = "spinner sm";
+            s.setAttribute("aria-hidden", "true");
+            sendBtn.insertBefore(s, btnLabel);
+          }
+        } else {
+          btnLabel.textContent = "Ask";
+          const s = sendBtn.querySelector(".spinner.sm");
+          if (s) s.remove();
+        }
+      }
+
+      sendBtn.addEventListener("click", async () => {
+        err.hidden = true;
+        out.hidden = true;
+        citeEl.replaceChildren();
+        noCites.hidden = true;
+        statusBadge.hidden = true;
+
+        const question = document.getElementById("question").value.trim();
+        if (!apiKey) {
+          err.textContent = "Enter your API key.";
+          err.hidden = false;
+          return;
+        }
+        if (!question) {
+          err.textContent = "Enter a question.";
+          err.hidden = false;
+          return;
+        }
+
+        setLoading(true);
+        try {
+          const res = await fetch("/ask", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-API-Key": apiKey,
+            },
+            body: JSON.stringify({ question }),
+          });
+          if (res.status === 401) {
+            err.textContent = "Invalid API key.";
+            err.hidden = false;
+            return;
+          }
+          if (!res.ok) {
+            err.textContent = "Request failed. Try again later.";
+            err.hidden = false;
+            return;
+          }
+          const data = await res.json();
+          const status = data.status || "answered";
+          statusBadge.textContent = status === "not_found" ? "No match" : "Answered";
+          statusBadge.className = "badge" + (status === "not_found" ? " refused" : "");
+          statusBadge.hidden = false;
+
+          answerEl.textContent = data.answer || "";
+          const cites = data.citations || [];
+          if (cites.length === 0) {
+            noCites.hidden = false;
+          } else {
+            cites.forEach((c) => {
+              const li = document.createElement("li");
+              li.innerHTML =
+                "<strong>" + escapeHtml(c.title) + "</strong> — " +
+                escapeHtml(c.section) + " (v" + escapeHtml(String(c.version)) + ")";
+              citeEl.appendChild(li);
+            });
+          }
+          out.hidden = false;
+        } catch {
+          err.textContent = "Network error.";
+          err.hidden = false;
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      function escapeHtml(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+    })();
+  </script>
+</body>
+</html>

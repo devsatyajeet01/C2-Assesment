@@ -1,0 +1,11 @@
+flowchart TD
+    startNode[Start] --> route[Route question]
+    route -->|out of scope| refuse[Refuse]
+    route --> retrieve[Retrieve with team filter]
+    retrieve --> grade[Grade relevance]
+    grade -->|relevant| answer[Answer with citations]
+    grade -->|not relevant and not yet rewritten| rewrite[Rewrite query once]
+    rewrite --> retrieve
+    grade -->|not relevant after rewrite| refuse
+    answer --> endNode[End]
+    refuse --> endNode
