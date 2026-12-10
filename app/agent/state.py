@@ -25,6 +25,8 @@ class AgentState(TypedDict, total=False):
     citations: list[Citation]
     status: Literal["answered", "refused"]
     llm_calls: int
+    phase_timings: dict[str, float]
+    sub_query_count: int
 
 
 def chunk_map(hits: list[KnowledgeHit]) -> dict[str, KnowledgeHit]:

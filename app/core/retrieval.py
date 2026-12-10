@@ -19,11 +19,11 @@ def _normalize_scores(scores: list[float]) -> list[float]:
     return [(s - low) / (high - low) for s in scores]
 
 
-def retrieve_and_rerank(
+def retrieve_and_rerank_with_vector(
     team: Team,
     query: str,
+    query_vector: list[float],
     *,
-    embedder: Embedder,
     reranker: Reranker,
     store: VectorStore | None = None,
     settings: Settings | None = None,
@@ -32,7 +32,6 @@ def retrieve_and_rerank(
     settings = settings or get_settings()
     store = store or VectorStore(settings=settings)
 
-    query_vector = embedder.embed_query(query)
     candidates = store.query_for_team(
         team,
         query_vector,
@@ -69,3 +68,28 @@ def retrieve_and_rerank(
             )
         )
     return results
+
+
+def retrieve_and_rerank(
+    team: Team,
+    query: str,
+    *,
+    embedder: Embedder,
+    reranker: Reranker,
+    store: VectorStore | None = None,
+    settings: Settings | None = None,
+    rerank_top_n: int | None = None,
+) -> list[RetrievedChunk]:
+    settings = settings or get_settings()
+    store = store or VectorStore(settings=settings)
+
+    query_vector = embedder.embed_query(query)
+    return retrieve_and_rerank_with_vector(
+        team,
+        query,
+        query_vector,
+        reranker=reranker,
+        store=store,
+        settings=settings,
+        rerank_top_n=rerank_top_n,
+    )

@@ -11,6 +11,7 @@ from app.api.rate_limit import PerKeyRateLimiter
 from app.api.routes import router as api_router
 from app.config import get_settings
 from app.core.audit import AuditLogger
+from app.core.deps import warmup_knowledge_runtime
 from app.mcp_server.server import mcp
 
 # Initialize session manager before mounting (streamable HTTP).
@@ -19,6 +20,7 @@ _mcp_http = mcp.streamable_http_app()
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    warmup_knowledge_runtime()
     async with mcp.session_manager.run():
         yield
 

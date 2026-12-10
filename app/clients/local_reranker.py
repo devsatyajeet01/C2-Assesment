@@ -15,6 +15,14 @@ def _load_cross_encoder(model_name: str):
     return CrossEncoder(model_name)
 
 
+def warmup_cross_encoder(model_name: str | None = None) -> None:
+    """Load cross-encoder weights and run one predict (avoids multi-second first-request stall)."""
+    settings = get_settings()
+    name = model_name or settings.reranker_model_name
+    model = _load_cross_encoder(name)
+    model.predict([["warmup query", "warmup passage"]])
+
+
 class LocalCrossEncoderReranker:
     def __init__(self, model_name: str | None = None) -> None:
         settings = get_settings()

@@ -313,7 +313,8 @@ Invoke-McpTool -ApiKey $env:HR_API_KEY -ToolName list_sources
 
 ## Notes
 
-- **`/ask` can take 15–30+ seconds** — wait for the response.
+- **`/ask`** warm responses are often **~8–15s** (after latency optimizations); hard questions or cold start can take longer.
+- Median benchmark (5 runs each): `python scripts/benchmark_ask_latency.py` (API up, `.env` keys loaded).
 - Run the **helpers block** at the top before any `Ask-Question` call (`$Base` and functions must exist).
 - Full eval: `docker compose exec app python eval/run_eval.py --write-report --allow-failures`
 - Answer key: [`test_questions_all.md`](test_questions_all.md) — do not index it.

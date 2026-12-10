@@ -105,6 +105,17 @@ def test_hr_can_load_salary_band_section(knowledge_stack) -> None:
     assert "130,000" in hit.text
 
 
+def test_search_knowledge_batch_dedupes_and_returns_per_query(knowledge_stack) -> None:
+    service, _, _ = knowledge_stack
+    principal = Principal("finance_key", "finance")
+    results = service.search_knowledge_batch(
+        principal,
+        ["meal allowance", "meal allowance", "  ", "travel policy"],
+    )
+    assert len(results) == 2
+    assert all(isinstance(r, (SearchResult, NotFoundResult)) for r in results)
+
+
 def test_audit_log_one_entry_per_call_without_secrets(knowledge_stack) -> None:
     service, audit, audit_path = knowledge_stack
     principal = Principal("finance_key", "finance")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date
 
@@ -13,7 +14,7 @@ from app.config import Settings, get_settings
 from app.core.audit import AuditLogger
 from app.core.constants import NOT_FOUND_MESSAGE
 from app.core.models import RetrievedChunk
-from app.core.retrieval import retrieve_and_rerank
+from app.core.retrieval import retrieve_and_rerank, retrieve_and_rerank_with_vector
 from app.core.vector_store import VectorStore
 from app.ingest.chunking import slugify
 from app.models import Team
@@ -91,6 +92,96 @@ class KnowledgeService:
         self._reranker = reranker
         self._store = store or VectorStore(settings=self._settings)
         self._audit = audit or AuditLogger()
+
+    def warmup_embedder(self) -> None:
+        self._embedder.embed_query("warmup")
+
+    @staticmethod
+    def _dedupe_queries(queries: list[str]) -> list[str]:
+        seen: set[str] = set()
+        unique: list[str] = []
+        for raw in queries:
+            q = raw.strip()
+            if not q:
+                continue
+            key = q.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            unique.append(q)
+        return unique
+
+    def _search_one_vector(
+        self,
+        principal: Principal,
+        query: str,
+        query_vector: list[float],
+        *,
+        top_k: int | None,
+    ) -> SearchResult | NotFoundResult:
+        start = time.perf_counter()
+        chunks = retrieve_and_rerank_with_vector(
+            principal.team,
+            query,
+            query_vector,
+            reranker=self._reranker,
+            store=self._store,
+            settings=self._settings,
+            rerank_top_n=top_k,
+        )
+        if not chunks:
+            self._audit.log(
+                tool="search_knowledge",
+                outcome="not_found",
+                key_id=principal.key_id,
+                team=principal.team,
+                query=query,
+                result_count=0,
+                latency_ms=(time.perf_counter() - start) * 1000,
+            )
+            return NotFoundResult()
+
+        limit = top_k if top_k is not None else self._settings.rerank_top_n
+        hits = [KnowledgeHit.from_chunk(c) for c in chunks[:limit]]
+        self._audit.log(
+            tool="search_knowledge",
+            outcome="ok",
+            key_id=principal.key_id,
+            team=principal.team,
+            query=query,
+            result_count=len(hits),
+            latency_ms=(time.perf_counter() - start) * 1000,
+        )
+        return SearchResult(hits=hits)
+
+    def search_knowledge_batch(
+        self,
+        principal: Principal,
+        queries: list[str],
+        *,
+        top_k: int | None = None,
+    ) -> list[SearchResult | NotFoundResult]:
+        unique = self._dedupe_queries(queries)
+        if not unique:
+            return []
+
+        vectors = self._embedder.embed_texts(unique)
+        results: list[SearchResult | NotFoundResult] = [NotFoundResult()] * len(unique)
+        with ThreadPoolExecutor(max_workers=min(3, len(unique))) as pool:
+            futures = {
+                pool.submit(
+                    self._search_one_vector,
+                    principal,
+                    query,
+                    vector,
+                    top_k=top_k,
+                ): index
+                for index, (query, vector) in enumerate(zip(unique, vectors, strict=True))
+            }
+            for future in as_completed(futures):
+                index = futures[future]
+                results[index] = future.result()
+        return results
 
     def search_knowledge(
         self,

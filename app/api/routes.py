@@ -76,6 +76,7 @@ def ask(
             query=question,
             result_count=len(result.citations),
             latency_ms=(time.perf_counter() - start) * 1000,
+            ask_phases=result.ask_phases,
         )
         citations = [
             CitationResponse(
@@ -97,5 +98,6 @@ def ask(
         query=question,
         result_count=0,
         latency_ms=(time.perf_counter() - start) * 1000,
+        ask_phases=result.ask_phases,
     )
     return AskResponse(status="not_found", answer=IDK_MESSAGE, citations=[])

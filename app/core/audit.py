@@ -43,9 +43,10 @@ class AuditLogger:
         result_count: int | None = None,
         latency_ms: float | None = None,
         request_id: str | None = None,
+        ask_phases: dict[str, float] | None = None,
     ) -> None:
         query_part = _redact((query or "")[:500])
-        entry = {
+        entry: dict[str, Any] = {
             "time": datetime.now(UTC).isoformat(),
             "request_id": request_id or str(uuid.uuid4()),
             "tool": tool,
@@ -56,6 +57,8 @@ class AuditLogger:
             "result_count": result_count,
             "latency_ms": round(latency_ms, 2) if latency_ms is not None else None,
         }
+        if ask_phases:
+            entry["ask_phases"] = {k: round(v, 2) for k, v in ask_phases.items()}
         line = json.dumps(entry, ensure_ascii=False)
         print(line, file=sys.stdout, flush=True)
         self._file.write(line + "\n")

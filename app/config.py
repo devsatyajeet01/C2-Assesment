@@ -94,7 +94,7 @@ class Settings:
             or "cross-encoder/ms-marco-MiniLM-L-6-v2",
             relevance_threshold=_float_env("RELEVANCE_THRESHOLD", 0.30),
             retrieval_top_k=_int_env("RETRIEVAL_TOP_K", 30),
-            rerank_candidate_count=_int_env("RERANK_CANDIDATE_COUNT", 25),
+            rerank_candidate_count=_int_env("RERANK_CANDIDATE_COUNT", 20),
             rerank_top_n=_int_env("RERANK_TOP_N", 8),
             sample_docs_dir=_path_env("SAMPLE_DOCS_DIR", project_root / "sample_docs"),
             chroma_path=_path_env("CHROMA_PATH", data_dir / "chroma"),

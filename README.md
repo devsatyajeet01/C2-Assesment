@@ -159,7 +159,7 @@ Prefer **Docker** on Windows for Chroma paths consistent with Linux.
 
 - OpenAI: index embeddings + several chat calls per `/ask`; full eval often under a few dollars with cache (see report).
 - Answer accuracy: latest eval **27/35 (77.1%)** with threshold **0.30** and `RERANK_TOP_N=8` (see [`eval/REPORT.md`](eval/REPORT.md)). Pushing toward 85%+ would need further prompt/retrieval work and a cache-cleared re-run.
-- Latency: tens of seconds per question on CPU Docker.
+- Latency: warm `/ask` often **~8–15s** on CPU Docker (batch embed + parallel rerank, startup reranker warmup). Audit `ask` entries may include `ask_phases` (route/retrieve/grade/answer ms). Benchmark: `python scripts/benchmark_ask_latency.py` (API must be up).
 
 ## Layout
 

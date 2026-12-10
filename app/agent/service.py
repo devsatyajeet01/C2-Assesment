@@ -22,6 +22,7 @@ class AgentAnswer:
     answer: str
     citations: list[Citation]
     llm_calls: int
+    ask_phases: dict[str, float] | None = None
 
 
 def run_question(
@@ -53,16 +54,19 @@ def run_question(
     status = final.get("status", "refused")
     answer = final.get("answer", IDK_MESSAGE)
     citations = final.get("citations", [])
+    phases = final.get("phase_timings") or None
     if status != "answered":
         return AgentAnswer(
             status="refused",
             answer=IDK_MESSAGE,
             citations=[],
             llm_calls=final.get("llm_calls", 0),
+            ask_phases=phases,
         )
     return AgentAnswer(
         status="answered",
         answer=answer,
         citations=citations,
         llm_calls=final.get("llm_calls", 0),
+        ask_phases=phases,
     )
